@@ -1,6 +1,9 @@
 package cscc.edu.feedback.config;
 
 import cscc.edu.feedback.SecurityEventLogger;
+import cscc.edu.feedback.LoginAttemptFilter;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import cscc.edu.feedback.LoginAttemptService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -8,6 +11,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+
 
 import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
@@ -20,14 +24,22 @@ import static org.springframework.security.web.servlet.util.matcher.PathPatternR
 @EnableWebSecurity
 public class SecurityConfig {
     private final SecurityEventLogger securityEventLogger;
+    private final LoginAttemptService loginAttemptService;
 
-    public SecurityConfig(SecurityEventLogger securityEventLogger) {
+    public SecurityConfig(
+            SecurityEventLogger securityEventLogger,
+            LoginAttemptService loginAttemptService) {
+
         this.securityEventLogger = securityEventLogger;
+        this.loginAttemptService = loginAttemptService;
     }
-
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
+                .addFilterBefore(
+                        new LoginAttemptFilter(loginAttemptService),
+                        UsernamePasswordAuthenticationFilter.class
+                )
                 .authorizeHttpRequests(requests -> requests
                         //the public feedback form and everything it loads
                         .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico").permitAll()

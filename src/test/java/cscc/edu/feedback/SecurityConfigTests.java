@@ -43,6 +43,9 @@ class SecurityConfigTests {
     @MockitoBean
     SecurityEventLogger securityEventLogger;
 
+    @MockitoBean
+    LoginAttemptService loginAttemptService;
+
     @Test
     void anonymousCustomerPostIsAllowedWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/api/customers")

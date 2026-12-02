@@ -38,6 +38,10 @@ public class FeedbackTrendsExportTests {
     @MockitoBean
     SecurityEventLogger securityEventLogger;
 
+    @MockitoBean
+    LoginAttemptService loginAttemptService;
+
+
     private static org.springframework.test.web.servlet.request.RequestPostProcessor owner() {
         return user("owner");
     }
